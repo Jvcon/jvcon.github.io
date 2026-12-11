@@ -53,12 +53,12 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@types/sanitize-html": "^2.16.1",
-    "eslint": "^10.3.0",
+    "eslint": "^10.16.0",
     "eslint-plugin-astro": "^1.7.0",
     "globals": "^17.6.0",
     "husky": "^9.1.7",
     "jiti": "^2.6.1",
-    "shadcn": "^4.1.2"
+    "shadcn": "^4.24.1"
   },
   "overrides": {
     "@rolldown/binding-linux-arm64-gnu": "1.2.12",
