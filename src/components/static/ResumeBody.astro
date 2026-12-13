@@ -2,6 +2,7 @@
 import { RiCalendar2Line, RiMailLine, RiMapPin2Line, RiGlobalLine, RiLinkedinBoxLine, RiGithubLine, RiTwitterLine, RiExternalLinkLine, RiPhoneLine } from "@remixicon/react";
 
 interface Props {
+  lang?: "zh" | "en";
   data: {
     profile: any;
     sections: any;
@@ -9,18 +10,38 @@ interface Props {
   };
 }
 
-const { data } = Astro.props;
+const { data, lang = "en" } = Astro.props;
 const { profile, sections, labels } = data;
 
 const formatDate = (date: string) => {
-  if (date === "Present") return "Present";
-  return new Date(date).toLocaleDateString("en-US", {
+  if (!date) return "";
+  if (date === "Present") return lang === "zh" ? "至今" : "Present";
+
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return date;
+
+  if (lang === "zh") {
+    return `${parsed.getUTCFullYear()}.${String(parsed.getUTCMonth() + 1).padStart(2, "0")}`;
+  }
+
+  return parsed.toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
+    timeZone: "UTC",
   });
 };
 
-const locationStr = `${profile.location.city}, ${profile.location.state}`;
+const formatRange = (start: string, end: string) => {
+  const startLabel = formatDate(start);
+  const endLabel = formatDate(end);
+  return [startLabel, endLabel].filter(Boolean).join(" – ");
+};
+
+const locationStr = profile.location
+  ? lang === "zh"
+    ? `${profile.location.city}，${profile.location.state}`
+    : `${profile.location.city}, ${profile.location.state}`
+  : "";
 
 // Compact styling for the markdown-rendered body inside each resume entry.
 const mdClass =
@@ -32,15 +53,15 @@ const mdClass =
   "[&_strong]:font-semibold [&_strong]:text-foreground";
 ---
 
-<div class="my-10 p-6 space-y-14 border border-border">
+<div class="resume-document my-10 p-6 space-y-14 border border-border">
   <!-- Header -->
-  <header class="space-y-5">
+  <header class="resume-header space-y-5">
     <div>
       <h1 class="text-5xl font-semibold tracking-tight">{profile.name}</h1>
       <p class="text-xl text-muted-foreground mt-1.5">{profile.profession}</p>
     </div>
 
-    <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+    <div class="resume-contact flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
       <a href={`mailto:${profile.email}`} class="inline-flex items-center gap-1.5 hover:text-foreground animation">
         <RiMailLine className="size-4" />
         {profile.email}
@@ -51,17 +72,19 @@ const mdClass =
           {profile.phone}
         </a>
       )}
-      <span class="inline-flex items-center gap-1.5">
-        <RiMapPin2Line className="size-4" />
-        {locationStr}
-      </span>
+      {locationStr && (
+        <span class="inline-flex items-center gap-1.5">
+          <RiMapPin2Line className="size-4" />
+          {locationStr}
+        </span>
+      )}
       <a href={profile.website} target="_blank" class="inline-flex items-center gap-1.5 hover:text-foreground animation">
         <RiGlobalLine className="size-4" />
         {profile.website.replace("https://", "")}
       </a>
     </div>
 
-    <div class="flex gap-4">
+    <div class="resume-socials flex gap-4">
       {
         profile.socials.map(
           (s) =>
@@ -88,12 +111,12 @@ const mdClass =
   </header>
 
   <!-- Summary -->
-  <section>
-    <div class="flex items-center gap-3 mb-5">
-      <span class="text-xs font-mono tracking-[0.15em] text-muted-foreground">{labels.summary}</span>
-      <div class="flex-1 border-t border-border"></div>
-    </div>
-    <p class="text-base leading-relaxed text-foreground/80">
+  <section class="resume-section" data-section="summary">
+    <h2 class="resume-section-title flex items-center gap-3 mb-5 text-xs font-normal font-mono tracking-[0.15em] text-muted-foreground">
+      <span class="resume-section-label">{labels.summary}</span>
+      <span class="resume-section-rule flex-1 border-t border-border" aria-hidden="true"></span>
+    </h2>
+    <p class="resume-summary text-base leading-relaxed text-foreground/80">
       {profile.summary}
     </p>
   </section>
@@ -101,28 +124,27 @@ const mdClass =
   <!-- Experience -->
   {
     sections.experience.length > 0 && (
-      <section>
-        <div class="flex items-center gap-3 mb-6">
-          <span class="text-xs font-mono tracking-[0.15em] text-muted-foreground">{labels.experience}</span>
-          <div class="flex-1 border-t border-border"></div>
-        </div>
+      <section class="resume-section" data-section="experience">
+        <h2 class="resume-section-title flex items-center gap-3 mb-6 text-xs font-normal font-mono tracking-[0.15em] text-muted-foreground">
+          <span class="resume-section-label">{labels.experience}</span>
+          <span class="resume-section-rule flex-1 border-t border-border" aria-hidden="true"></span>
+        </h2>
         <div class="space-y-8">
           {
             sections.experience.map(({ data: exp, Content }) => (
-              <div class="border-l-2 border-border pl-5 space-y-3">
-                <div>
-                  <h3 class="text-lg font-medium">{exp.position}</h3>
-                  <p class="text-sm text-muted-foreground mt-0.5">
-                    {exp.organization}
-                    <span class="mx-2">·</span>
-                    <span class="inline-flex items-center gap-1">
-                      <RiCalendar2Line className="size-3.5" />
-                      {formatDate(exp.startDate)} - {formatDate(exp.endDate)}
-                    </span>
-                    <span class="mx-2">·</span>
-                    {exp.location}
-                  </p>
+              <div class="resume-entry border-l-2 border-border pl-5 space-y-3">
+                <div class="resume-entry-head flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 class="resume-entry-title text-lg font-medium">{exp.position}</h3>
+                  <span class="resume-entry-date inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    <RiCalendar2Line className="size-3.5" />
+                    {formatRange(exp.startDate, exp.endDate)}
+                  </span>
                 </div>
+                <p class="resume-entry-meta text-sm text-muted-foreground">
+                  {exp.organization}
+                  {exp.location && <span class="mx-2">·</span>}
+                  {exp.location}
+                </p>
                 <div class={mdClass}>
                   <Content />
                 </div>
@@ -137,26 +159,27 @@ const mdClass =
   <!-- Education -->
   {
     sections.education.length > 0 && (
-      <section>
-        <div class="flex items-center gap-3 mb-6">
-          <span class="text-xs font-mono tracking-[0.15em] text-muted-foreground">{labels.education}</span>
-          <div class="flex-1 border-t border-border"></div>
-        </div>
+      <section class="resume-section" data-section="education">
+        <h2 class="resume-section-title flex items-center gap-3 mb-6 text-xs font-normal font-mono tracking-[0.15em] text-muted-foreground">
+          <span class="resume-section-label">{labels.education}</span>
+          <span class="resume-section-rule flex-1 border-t border-border" aria-hidden="true"></span>
+        </h2>
         <div class="space-y-6">
           {
             sections.education.map(({ data: edu, Content }) => (
-              <div class="border-l-2 border-border pl-5 space-y-2">
-                <div>
-                  <h3 class="text-lg font-medium">{edu.institution}</h3>
-                  <p class="text-sm text-muted-foreground mt-0.5">
-                    {edu.degree} in {edu.fieldOfStudy}
-                    <span class="mx-2">·</span>
-                    <span class="inline-flex items-center gap-1">
-                      <RiCalendar2Line className="size-3.5" />
-                      {formatDate(edu.startDate)} - {formatDate(edu.endDate)}
-                    </span>
-                  </p>
+              <div class="resume-entry border-l-2 border-border pl-5 space-y-2">
+                <div class="resume-entry-head flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 class="resume-entry-title text-lg font-medium">{edu.institution}</h3>
+                  <span class="resume-entry-date inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    <RiCalendar2Line className="size-3.5" />
+                    {formatRange(edu.startDate, edu.endDate)}
+                  </span>
                 </div>
+                <p class="resume-entry-meta text-sm text-muted-foreground">
+                  {edu.degree}
+                  {lang === "zh" ? " · " : " in "}
+                  {edu.fieldOfStudy}
+                </p>
                 {edu.grade && <p class="text-sm text-foreground/70">GPA: {edu.grade}</p>}
                 <div class={mdClass}>
                   <Content />
@@ -172,19 +195,19 @@ const mdClass =
   <!-- Skills (kept in resume-config.json as simple profile data) -->
   {
     profile.skills?.length > 0 && (
-      <section>
-        <div class="flex items-center gap-3 mb-6">
-          <span class="text-xs font-mono tracking-[0.15em] text-muted-foreground">{labels.skills}</span>
-          <div class="flex-1 border-t border-border"></div>
-        </div>
+      <section class="resume-section" data-section="skills">
+        <h2 class="resume-section-title flex items-center gap-3 mb-6 text-xs font-normal font-mono tracking-[0.15em] text-muted-foreground">
+          <span class="resume-section-label">{labels.skills}</span>
+          <span class="resume-section-rule flex-1 border-t border-border" aria-hidden="true"></span>
+        </h2>
         <div class="space-y-4">
           {
             profile.skills.map((skill) => (
-              <div class="flex items-start gap-4">
-                <span class="text-sm font-medium text-foreground w-36 shrink-0">{skill.name}</span>
-                <div class="flex flex-wrap gap-1.5">
+              <div class="resume-skill-row flex items-start gap-4">
+                <span class="resume-skill-label text-sm font-medium text-foreground w-36 shrink-0">{skill.name}</span>
+                <div class="resume-skill-tags flex flex-wrap gap-1.5">
                   {skill.tags.map((t) => (
-                    <span class="inline-flex items-center rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">{t}</span>
+                    <span class="resume-skill-tag inline-flex items-center rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">{t}</span>
                   ))}
                 </div>
               </div>
@@ -198,35 +221,30 @@ const mdClass =
   <!-- Projects -->
   {
     sections.projects.length > 0 && (
-      <section>
-        <div class="flex items-center gap-3 mb-6">
-          <span class="text-xs font-mono tracking-[0.15em] text-muted-foreground">{labels.projects}</span>
-          <div class="flex-1 border-t border-border"></div>
-        </div>
+      <section class="resume-section" data-section="projects">
+        <h2 class="resume-section-title flex items-center gap-3 mb-6 text-xs font-normal font-mono tracking-[0.15em] text-muted-foreground">
+          <span class="resume-section-label">{labels.projects}</span>
+          <span class="resume-section-rule flex-1 border-t border-border" aria-hidden="true"></span>
+        </h2>
         <div class="space-y-6">
           {
             sections.projects.map(({ data: proj, Content }) => (
-              <div class="border-l-2 border-border pl-5 space-y-2">
-                <div class="flex items-center gap-2">
-                  <h3 class="text-lg font-medium">{proj.name}</h3>
-                  {proj.url && (
-                    <a href={proj.url} target="_blank" class="text-muted-foreground hover:text-foreground animation" aria-label="project link">
-                      <RiExternalLinkLine className="size-4" />
-                    </a>
-                  )}
-                </div>
-                {(proj.role || proj.startDate || proj.endDate) && (
-                  <p class="text-sm text-muted-foreground">
-                    {proj.role && <span>{proj.role}</span>}
-                    {proj.role && (proj.startDate || proj.endDate) && <span class="mx-2">·</span>}
-                    {proj.startDate && (
-                      <span class="inline-flex items-center gap-1">
-                        <RiCalendar2Line className="size-3.5" />
-                        {formatDate(proj.startDate)} - {formatDate(proj.endDate)}
-                      </span>
+              <div class="resume-entry border-l-2 border-border pl-5 space-y-2">
+                <div class="resume-entry-head flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <div class="flex items-center gap-2">
+                    <h3 class="resume-entry-title text-lg font-medium">{proj.name}</h3>
+                    {proj.url && (
+                      <a href={proj.url} target="_blank" class="text-muted-foreground hover:text-foreground animation" aria-label="project link">
+                        <RiExternalLinkLine className="size-4" />
+                      </a>
                     )}
-                  </p>
-                )}
+                  </div>
+                  <span class="resume-entry-date inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    <RiCalendar2Line className="size-3.5" />
+                    {formatRange(proj.startDate, proj.endDate)}
+                  </span>
+                </div>
+                {proj.role && <p class="resume-entry-meta text-sm text-muted-foreground">{proj.role}</p>}
                 <div class={mdClass}>
                   <Content />
                 </div>
@@ -241,21 +259,24 @@ const mdClass =
   <!-- Certifications -->
   {
     sections.certifications.length > 0 && (
-      <section>
-        <div class="flex items-center gap-3 mb-6">
-          <span class="text-xs font-mono tracking-[0.15em] text-muted-foreground">{labels.certifications}</span>
-          <div class="flex-1 border-t border-border" />
-        </div>
+      <section class="resume-section" data-section="certifications">
+        <h2 class="resume-section-title flex items-center gap-3 mb-6 text-xs font-normal font-mono tracking-[0.15em] text-muted-foreground">
+          <span class="resume-section-label">{labels.certifications}</span>
+          <span class="resume-section-rule flex-1 border-t border-border" aria-hidden="true"></span>
+        </h2>
         <div class="space-y-4">
           {
             sections.certifications.map(({ data: cert, Content }) => (
-              <div class="border-l-2 border-border pl-5 space-y-2">
-                <div class="flex items-center justify-between gap-4">
+              <div class="resume-entry border-l-2 border-border pl-5 space-y-2">
+                <div class="resume-entry-head flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <div>
-                    <h3 class="text-base font-medium">{cert.name}</h3>
-                    <p class="text-sm text-muted-foreground">{cert.issuer}</p>
+                    <h3 class="resume-entry-title text-base font-medium">{cert.name}</h3>
+                    <p class="resume-entry-meta text-sm text-muted-foreground">{cert.issuer}</p>
                   </div>
-                  <span class="text-sm text-muted-foreground shrink-0">{formatDate(cert.date)}</span>
+                  <span class="resume-entry-date inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    <RiCalendar2Line className="size-3.5" />
+                    {formatDate(cert.date)}
+                  </span>
                 </div>
                 <div class={mdClass}>
                   <Content />
@@ -271,24 +292,23 @@ const mdClass =
   <!-- Volunteering -->
   {
     sections.volunteering.length > 0 && (
-      <section>
-        <div class="flex items-center gap-3 mb-6">
-          <span class="text-xs font-mono tracking-[0.15em] text-muted-foreground">{labels.volunteering}</span>
-          <div class="flex-1 border-t border-border" />
-        </div>
-        <div class="border-l-2 border-border pl-5 space-y-4">
+      <section class="resume-section" data-section="volunteering">
+        <h2 class="resume-section-title flex items-center gap-3 mb-6 text-xs font-normal font-mono tracking-[0.15em] text-muted-foreground">
+          <span class="resume-section-label">{labels.volunteering}</span>
+          <span class="resume-section-rule flex-1 border-t border-border" aria-hidden="true"></span>
+        </h2>
+        <div class="resume-entry border-l-2 border-border pl-5 space-y-4">
           {
             sections.volunteering.map(({ data: v, Content }) => (
-              <div>
-                <h3 class="text-base font-medium">{v.organization}</h3>
-                <p class="text-sm text-muted-foreground">
-                  {v.position}
-                  <span class="mx-2">·</span>
-                  <span class="inline-flex items-center gap-1">
+              <div class="resume-entry-item">
+                <div class="resume-entry-head flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 class="resume-entry-title text-base font-medium">{v.organization}</h3>
+                  <span class="resume-entry-date inline-flex items-center gap-1 text-sm text-muted-foreground">
                     <RiCalendar2Line className="size-3.5" />
-                    {formatDate(v.startDate)} - {formatDate(v.endDate)}
+                    {formatRange(v.startDate, v.endDate)}
                   </span>
-                </p>
+                </div>
+                <p class="resume-entry-meta text-sm text-muted-foreground">{v.position}</p>
                 <div class={`${mdClass} mt-1`}>
                   <Content />
                 </div>

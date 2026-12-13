@@ -1,0 +1,130 @@
+name: Export Resume PDFs
+
+on:
+  workflow_dispatch:
+    inputs:
+      language:
+        description: Languages to export
+        type: choice
+        options:
+          - both
+          - zh
+          - en
+        default: both
+      theme:
+        description: Themes to export
+        type: choice
+        options:
+          - light
+          - dark
+          - both
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resume-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    name: Build and export PDFs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Keep the same npm pin as the Pages workflow. Node 22 ships npm 10.x,
+      # which can mis-prune the cross-platform lockfile.
+      - name: Pin npm
+        run: npm install -g npm@^11.11.1
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Install CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          sudo fc-cache -f
+          fc-list :lang=zh | head -5
+          test -n "$(fc-list :lang=zh)"
+
+      - name: Build site
+        run: npm run build
+
+      - name: Export PDFs
+        run: >-
+          npm run export:resume --
+          --language "${{ inputs.language }}"
+          --theme "${{ inputs.theme }}"
+          --out exports
+
+      - name: Validate PDFs
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends poppler-utils
+
+          for file in exports/*.pdf; do
+            echo "== ${file}"
+            info="$(pdfinfo "${file}")"
+            grep -E '^(Pages|Page size|Tagged):' <<< "${info}"
+
+            grep -q '(A4)' <<< "${info}"
+            grep -Eq '^Tagged:[[:space:]]+yes' <<< "${info}"
+
+            text="$(pdftotext "${file}" -)"
+            if [[ "${file}" == *-zh-* ]]; then
+              grep -q '叶' <<< "${text}"
+            else
+              grep -q 'Jacques' <<< "${text}"
+            fi
+
+            fonts="$(pdffonts "${file}")"
+            grep -Ei 'Noto|Geist' <<< "${fonts}" >/dev/null
+          done
+
+      - name: Generate previews and summary
+        run: |
+          set -euo pipefail
+          mkdir -p exports/previews
+
+          for file in exports/*.pdf; do
+            base="$(basename "${file}" .pdf)"
+            pdftoppm -png -r 90 -f 1 -l 1 -singlefile "${file}" "exports/previews/${base}"
+          done
+
+          {
+            echo "### Resume PDFs"
+            echo ""
+            echo "| File | Pages | Size |"
+            echo "| --- | ---: | ---: |"
+            for file in exports/*.pdf; do
+              pages="$(pdfinfo "${file}" | awk '/^Pages:/ {print $2}')"
+              size="$(du -h "${file}" | cut -f1)"
+              echo "| \`$(basename "${file}")\` | ${pages} | ${size} |"
+            done
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload PDF artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: resume-pdf-${{ github.run_number }}-${{ inputs.language }}-${{ inputs.theme }}
+          path: |
+            exports/*.pdf
+            exports/manifest.json
+            exports/previews/*.png
+          if-no-files-found: error
+          retention-days: 90

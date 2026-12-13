@@ -1,0 +1,404 @@
+/*
+ * Print / PDF styles for the resume.
+ *
+ * The PDF export is generated manually from CI with Playwright. These rules are
+ * intentionally scoped to print media so the online resume stays unchanged.
+ */
+
+@media print {
+  :root {
+    --print-bg: #ffffff;
+    --print-ink: #111111;
+    --print-muted: #555555;
+    --print-rule: #d4d4d4;
+    --print-margin-ink: #666666;
+    --print-font-sans: "Geist Variable", "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --print-font-mono: "Geist Mono Variable", "Noto Sans CJK SC", "Noto Sans SC", monospace;
+  }
+
+  html.dark {
+    --print-bg: #121212;
+    --print-ink: #e6e6e6;
+    --print-muted: #a3a3a3;
+    --print-rule: rgba(255, 255, 255, 0.18);
+    --print-margin-ink: #a3a3a3;
+  }
+
+  @page {
+    size: A4;
+    margin: 18mm 20mm;
+
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      color: var(--print-margin-ink);
+      font-family: var(--print-font-mono);
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+      vertical-align: top;
+    }
+  }
+
+  @page zh-light {
+    @top-left {
+      content: "叶俊聪 · 简历";
+      color: var(--print-margin-ink);
+      font-family: var(--print-font-mono);
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      color: var(--print-margin-ink);
+      font-family: var(--print-font-mono);
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+      vertical-align: top;
+    }
+  }
+
+  @page zh-dark {
+    background: #121212;
+    @top-left {
+      content: "叶俊聪 · 简历";
+      color: #a3a3a3;
+      font-family: var(--print-font-mono);
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      color: #a3a3a3;
+      font-family: var(--print-font-mono);
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+      vertical-align: top;
+    }
+  }
+
+  @page en-light {
+    @top-left {
+      content: "Jacques Yip · Resume";
+      color: var(--print-margin-ink);
+      font-family: var(--print-font-mono);
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      color: var(--print-margin-ink);
+      font-family: var(--print-font-mono);
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+      vertical-align: top;
+    }
+  }
+
+  @page en-dark {
+    background: #121212;
+    @top-left {
+      content: "Jacques Yip · Resume";
+      color: #a3a3a3;
+      font-family: var(--print-font-mono);
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      color: #a3a3a3;
+      font-family: var(--print-font-mono);
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+      vertical-align: top;
+    }
+  }
+
+  @page zh-light:first { @top-left { content: none; } }
+  @page zh-dark:first { @top-left { content: none; } }
+  @page en-light:first { @top-left { content: none; } }
+  @page en-dark:first { @top-left { content: none; } }
+
+  html[lang="zh"]:not(.dark) body { page: zh-light; }
+  html[lang="zh"].dark body { page: zh-dark; }
+  html[lang="en"]:not(.dark) body { page: en-light; }
+  html[lang="en"].dark body { page: en-dark; }
+
+  html,
+  body {
+    background: var(--print-bg) !important;
+    color: var(--print-ink) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-family: var(--print-font-sans);
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+
+  body {
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  main {
+    max-width: none !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+  }
+
+  .resume-document {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  .resume-lang-switch,
+  .resume-socials {
+    display: none !important;
+  }
+
+  .resume-header {
+    margin: 0 0 12pt !important;
+  }
+
+  .resume-header > * + * {
+    margin-top: 8pt !important;
+  }
+
+  .resume-header h1 {
+    margin: 0 !important;
+    color: var(--print-ink) !important;
+    font-size: 26pt !important;
+    font-weight: 600 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  .resume-header p {
+    margin: 0 !important;
+    color: var(--print-muted) !important;
+    font-size: 12pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .resume-contact {
+    gap: 3pt 10pt !important;
+    color: var(--print-muted) !important;
+    font-size: 8.5pt !important;
+    line-height: 1.4 !important;
+  }
+
+  .resume-contact svg,
+  .resume-entry-date svg,
+  .resume-entry-head a svg {
+    display: none !important;
+  }
+
+  .resume-contact a,
+  .resume-entry-head a,
+  .resume-md a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  .resume-section {
+    margin-top: 14pt !important;
+    break-inside: auto;
+  }
+
+  .resume-section:first-of-type {
+    margin-top: 0 !important;
+  }
+
+  .resume-section-title {
+    margin: 0 0 6pt !important;
+    color: var(--print-muted) !important;
+    font-family: var(--print-font-mono) !important;
+    font-size: 8.5pt !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.12em !important;
+    line-height: 1.3 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .resume-section-rule {
+    border-color: var(--print-rule) !important;
+  }
+
+  .resume-entry {
+    margin-top: 0 !important;
+    padding-left: 9pt !important;
+    border-left: 0.5pt solid var(--print-rule) !important;
+    break-inside: auto;
+  }
+
+  .resume-entry + .resume-entry {
+    margin-top: 9pt !important;
+  }
+
+  .resume-entry > * + * {
+    margin-top: 3pt !important;
+  }
+
+  .resume-entry-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8pt;
+    flex-wrap: wrap;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .resume-entry-title {
+    margin: 0 !important;
+    color: var(--print-ink) !important;
+    font-size: 11.5pt !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+  }
+
+  .resume-entry-meta {
+    margin: 1pt 0 0 !important;
+    color: var(--print-muted) !important;
+    font-size: 9pt !important;
+    line-height: 1.35 !important;
+  }
+
+  .resume-entry-date {
+    color: var(--print-muted) !important;
+    font-family: var(--print-font-mono) !important;
+    font-size: 8.5pt !important;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3 !important;
+    white-space: nowrap;
+  }
+
+  .resume-summary {
+    margin: 0 !important;
+    color: var(--print-ink) !important;
+    font-size: 10.5pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .resume-md {
+    color: var(--print-ink) !important;
+    font-size: 10.5pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .resume-md > * + * {
+    margin-top: 3pt !important;
+  }
+
+  .resume-md h2 {
+    margin: 8pt 0 3pt !important;
+    color: var(--print-muted) !important;
+    font-family: var(--print-font-mono) !important;
+    font-size: 8.5pt !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.1em !important;
+    line-height: 1.3 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .resume-md p,
+  .resume-md li {
+    margin: 0 !important;
+    color: var(--print-ink) !important;
+    font-size: 10.5pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .resume-md ul {
+    margin: 2pt 0 0 !important;
+    padding-left: 12pt !important;
+    list-style: disc !important;
+  }
+
+  .resume-md li {
+    margin-top: 1.5pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .resume-md li:first-child {
+    margin-top: 0 !important;
+  }
+
+  .resume-md strong {
+    color: var(--print-ink) !important;
+    font-weight: 600 !important;
+  }
+
+  .resume-skill-row {
+    display: grid !important;
+    grid-template-columns: 3.2cm minmax(0, 1fr);
+    gap: 8pt;
+    align-items: baseline;
+    margin-top: 2pt !important;
+  }
+
+  .resume-skill-label {
+    width: auto !important;
+    color: var(--print-muted) !important;
+    font-size: 9pt !important;
+    font-weight: 500 !important;
+    line-height: 1.4 !important;
+  }
+
+  .resume-skill-tags {
+    display: block !important;
+    color: var(--print-ink) !important;
+    font-size: 9.5pt !important;
+    line-height: 1.45 !important;
+  }
+
+  .resume-skill-tag {
+    display: inline !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--print-ink) !important;
+    font-size: 9.5pt !important;
+    font-weight: 400 !important;
+  }
+
+  .resume-skill-tag + .resume-skill-tag::before {
+    content: " · ";
+    color: var(--print-muted);
+  }
+
+  .resume-section[data-section="education"] .resume-entry,
+  .resume-section[data-section="certifications"] .resume-entry,
+  .resume-section[data-section="volunteering"] .resume-entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  p,
+  li {
+    orphans: 2;
+    widows: 2;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    animation: none !important;
+    transition: none !important;
+  }
+}

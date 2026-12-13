@@ -19,9 +19,9 @@ const sections = {
 };
 ---
 
-<ResumeLayout title="简历" description={profile.summary} image="/og/default.png" lang="zh">
-  <div class="flex justify-end p-4">
+<ResumeLayout title={`${profile.name} — 简历`} description={profile.summary} image="/og/default.png" lang="zh" author={profile.name}>
+  <div class="resume-lang-switch flex justify-end p-4">
     <a href="/resume.en" class="px-3 py-1 text-xs border rounded hover:bg-zinc-100">English 🇬🇧</a>
   </div>
-  <ResumeBody data={{ profile, sections, labels }} />
+  <ResumeBody lang={lang} data={{ profile, sections, labels }} />
 </ResumeLayout>
