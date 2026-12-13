@@ -43,7 +43,7 @@
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "sanitize-html": "^2.18.1",
-    "satori": "0.35.1",
+    "satori": "0.65.0",
     "sharp": "^0.35.5",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.2.2",
