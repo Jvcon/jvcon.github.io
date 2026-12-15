@@ -1,7 +1,7 @@
 ---
+import ArticleBody from "@/components/static/ArticleBody.astro";
 import IdHeader from "@/components/static/IdHeader.astro";
 import IdLayout from "@/layouts/IdLayout.astro";
-import "katex/dist/katex.min.css";
 import { getCollection, render } from "astro:content";
 import { parse } from "date-fns";
 
@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 }
 
 const { item } = Astro.props;
-const { Content } = await render(item);
+const { Content, headings } = await render(item);
 
 const allItems = (await getCollection("blog"))
     .filter((item) => !item.data.draft)
@@ -45,8 +45,8 @@ const pubDate = parse(item.data.date, "dd-MM-yyyy", new Date());
     <article transition:animate="fade">
         <IdHeader backUrl="/blog" items={item.data} />
 
-        <div class="mt-10 prose border border-border p-6">
+        <ArticleBody headings={headings}>
             <Content />
-        </div>
+        </ArticleBody>
     </article>
 </IdLayout>

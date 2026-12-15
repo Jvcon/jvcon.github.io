@@ -5,6 +5,7 @@ import site_config from "@/site-config.json";
 import { renderRssContent } from "@/lib/markdown/rss.mjs";
 
 export async function GET(context: { site: any }) {
+  const site = context.site ?? new URL(site_config.domain);
   const items = (await getCollection("blog"))
     .filter((item) => !item.data.draft)
     .sort((a, b) => {
@@ -27,9 +28,9 @@ export async function GET(context: { site: any }) {
         categories: [item.data.category, ...(item.data.tags || [])].filter(Boolean),
         tag: item.data.tags,
         author: item.data.author,
-        content: await renderRssContent(item.body ?? ""),
+        content: await renderRssContent(item.body ?? "", { site }),
       })),
     ),
-    customData: `<language>en-us</language>`,
+    customData: `<language>zh-cn</language>`,
   });
 }

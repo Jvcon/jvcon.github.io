@@ -1,8 +1,10 @@
 import { unified } from "@astrojs/markdown-remark";
 import rehypeExternalLinks from "rehype-external-links";
-import rehypeFigure from "rehype-figure";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
+import { rehypeFigure } from "./rehype-figure.mjs";
+import { rehypePagefindIgnore } from "./rehype-pagefind-ignore.mjs";
+import { rehypeTableScroll } from "./rehype-table-scroll.mjs";
 import { remarkCallouts } from "./remark-callouts.mjs";
 
 /**
@@ -18,6 +20,16 @@ export function createRemarkPlugins() {
   return [remarkMath, remarkCallouts];
 }
 
+export function createRemarkRehypeOptions() {
+  return {
+    footnoteLabel: "脚注",
+    footnoteLabelTagName: "p",
+    footnoteLabelProperties: { className: ["footnotes-label"] },
+    footnoteBackLabel: (referenceIndex, rereferenceIndex) =>
+      `返回引用 ${referenceIndex + 1}${rereferenceIndex > 1 ? `-${rereferenceIndex}` : ""}`,
+  };
+}
+
 export function createRehypePlugins() {
   return [
     [
@@ -30,6 +42,10 @@ export function createRehypePlugins() {
     rehypeKatex,
     rehypeFigure,
   ];
+}
+
+export function createPageRehypePlugins() {
+  return [...createRehypePlugins(), rehypeTableScroll, rehypePagefindIgnore];
 }
 
 export function createShikiConfig() {
@@ -50,7 +66,8 @@ export function createAstroMarkdownConfig() {
   return {
     processor: unified({
       remarkPlugins: createRemarkPlugins(),
-      rehypePlugins: createRehypePlugins(),
+      rehypePlugins: createPageRehypePlugins(),
+      remarkRehype: createRemarkRehypeOptions(),
     }),
     shikiConfig: createShikiConfig(),
   };
@@ -65,6 +82,12 @@ export function createRenderOptions(extraRehypePlugins = []) {
   return {
     remarkPlugins: createRemarkPlugins(),
     rehypePlugins: [...createRehypePlugins(), ...extraRehypePlugins],
+    remarkRehype: createRemarkRehypeOptions(),
     shikiConfig: createShikiConfig(),
   };
+}
+
+/** Options for page-like consumers that also need presentation structure. */
+export function createPageRenderOptions() {
+  return createRenderOptions([rehypeTableScroll, rehypePagefindIgnore]);
 }

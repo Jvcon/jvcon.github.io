@@ -105,13 +105,53 @@ function rehypeFeedProjection() {
   };
 }
 
+function resolveRelativeUrl(value, baseHref) {
+  if (
+    !value ||
+    value.startsWith("#") ||
+    value.startsWith("//") ||
+    /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)
+  ) {
+    return value;
+  }
+  return new URL(value, baseHref).href;
+}
+
+/** Resolve root-relative and path-relative URLs before the feed leaves the site. */
+function rehypeAbsoluteUrls(site) {
+  const base = new URL(site);
+  const baseHref = base.href.endsWith("/") ? base.href : `${base.href}/`;
+  return (tree) => {
+    const walk = (node) => {
+      if (node.type === "element" && node.properties) {
+        if (node.tagName === "a" && typeof node.properties.href === "string") {
+          node.properties.href = resolveRelativeUrl(node.properties.href, baseHref);
+        }
+        if (node.tagName === "img" && typeof node.properties.src === "string") {
+          node.properties.src = resolveRelativeUrl(node.properties.src, baseHref);
+        }
+      }
+      for (const child of node.children ?? []) {
+        walk(child);
+      }
+    };
+    walk(tree);
+  };
+}
+
 const allowedTags = sanitizeHtml.defaults.allowedTags.concat(["del", "img"]);
 const headingAttributes = ["id"];
 const allowedAttributes = {
   ...sanitizeHtml.defaults.allowedAttributes,
-  a: [...(sanitizeHtml.defaults.allowedAttributes.a ?? []), "rel"],
+  a: [
+    ...(sanitizeHtml.defaults.allowedAttributes.a ?? []),
+    "rel",
+    "id",
+    "aria-label",
+  ],
   aside: ["class", "role"],
   code: ["class"],
+  li: ["id"],
   pre: ["class"],
   h1: headingAttributes,
   h2: headingAttributes,
@@ -123,19 +163,22 @@ const allowedAttributes = {
   td: ["align", "colspan", "rowspan"],
 };
 
-let processorPromise;
+const processors = new Map();
 
-function getProcessor() {
-  if (!processorPromise) {
-    processorPromise = createMarkdownProcessor(
-      createRenderOptions([rehypeFeedProjection]),
-    );
+function getProcessor(site) {
+  const key = site ? String(site) : "";
+  if (!processors.has(key)) {
+    const plugins = [rehypeFeedProjection];
+    if (site) {
+      plugins.push([rehypeAbsoluteUrls, site]);
+    }
+    processors.set(key, createMarkdownProcessor(createRenderOptions(plugins)));
   }
-  return processorPromise;
+  return processors.get(key);
 }
 
-export async function renderRssDocument(markdown) {
-  const processor = await getProcessor();
+export async function renderRssDocument(markdown, options = {}) {
+  const processor = await getProcessor(options.site);
   const rendered = await processor.render(markdown);
   return {
     html: sanitizeHtml(rendered.code, { allowedTags, allowedAttributes }),
@@ -143,6 +186,6 @@ export async function renderRssDocument(markdown) {
   };
 }
 
-export async function renderRssContent(markdown) {
-  return (await renderRssDocument(markdown)).html;
+export async function renderRssContent(markdown, options = {}) {
+  return (await renderRssDocument(markdown, options)).html;
 }

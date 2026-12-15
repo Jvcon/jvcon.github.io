@@ -15,6 +15,12 @@
         h4 {
             @apply text-2xl text-secondary-foreground font-semibold mt-8 mb-3 opacity-90;
         }
+        h5 {
+            @apply text-xl text-secondary-foreground font-semibold mt-6 mb-2 opacity-90;
+        }
+        h6 {
+            @apply text-lg text-secondary-foreground font-semibold mt-5 mb-2 opacity-90;
+        }
 
         p {
             @apply text-base leading-relaxed text-secondary-foreground/80;
@@ -77,10 +83,10 @@
             @apply visible;
         }
 
-        .math-display {
-            @apply my-6 overflow-x-auto text-base;
+        .katex-display {
+            @apply my-6 overflow-x-auto overflow-y-hidden text-base;
         }
-        .math-inline {
+        .katex {
             @apply text-base;
         }
 
@@ -103,7 +109,7 @@
         }
 
         table {
-            @apply w-full border-collapse my-3 overflow-x-auto block no-scrollbar;
+            @apply w-full border-collapse my-3;
         }
         th {
             @apply border border-border bg-muted px-3 py-2 text-left font-semibold text-sm uppercase tracking-wide opacity-90 text-secondary-foreground;
@@ -156,5 +162,97 @@
         ul:has(input[type="checkbox"]) input[type="checkbox"] {
             @apply accent-foreground;
         }
+
+        .footnotes {
+            @apply mt-12 border-t border-border pt-5 text-sm text-muted-foreground;
+        }
+        .footnotes-label {
+            @apply mb-2 text-sm font-semibold tracking-wide text-secondary-foreground;
+        }
+        .footnotes ol {
+            @apply mt-0 mb-0 ml-5 text-sm;
+        }
+        .footnotes p {
+            @apply my-0 text-sm text-muted-foreground;
+        }
+        .footnotes li {
+            @apply text-sm text-muted-foreground;
+        }
+        sup {
+            @apply text-xs;
+        }
+        a[data-footnote-backref] {
+            @apply ml-1 no-underline;
+        }
+    }
+}
+
+@layer components {
+    .article-toc {
+        @apply border border-border bg-muted/30 px-5 py-4 text-sm;
+    }
+    .article-toc summary {
+        @apply cursor-pointer font-semibold tracking-wide text-secondary-foreground;
+    }
+    .article-toc-list {
+        @apply mt-3 space-y-1 text-sm;
+    }
+    .article-toc-item {
+        @apply leading-relaxed;
+    }
+    .article-toc-depth-3 {
+        @apply ml-4;
+    }
+    .article-toc-depth-4 {
+        @apply ml-8;
+    }
+    .article-toc-item a {
+        @apply text-muted-foreground no-underline underline-offset-4 hover:text-secondary-foreground hover:underline;
+    }
+    .heading-anchor {
+        @apply ml-2 text-muted-foreground no-underline opacity-0 transition-opacity duration-150;
+    }
+    h2:hover .heading-anchor,
+    h3:hover .heading-anchor,
+    h4:hover .heading-anchor,
+    h5:hover .heading-anchor,
+    h6:hover .heading-anchor,
+    .heading-anchor:focus-visible {
+        @apply opacity-100;
+    }
+    .code-block {
+        @apply my-6 border border-border bg-muted;
+    }
+    .code-toolbar {
+        @apply flex items-center justify-between gap-3 border-b border-border px-3 py-1.5 text-xs text-muted-foreground;
+    }
+    .code-lang {
+        @apply font-mono uppercase tracking-wide;
+    }
+    .code-copy {
+        @apply cursor-pointer border border-border px-2 py-0.5 font-mono text-xs text-secondary-foreground transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .code-copy-status {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .code-block pre.astro-code {
+        @apply my-0;
+    }
+    .table-scroll {
+        @apply my-3 overflow-x-auto;
+    }
+    .table-scroll:focus-visible {
+        @apply outline-2 outline-offset-2 outline-ring;
+    }
+    .table-scroll table {
+        @apply my-0;
     }
 }
