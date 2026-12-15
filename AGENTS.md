@@ -8,6 +8,13 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Markdown
+
+Before changing Markdown plugins, content rendering, or RSS output, read
+`docs/markdown.md`. Shared pipeline options live in
+`src/lib/markdown/config.mjs`. Run `npm run check:markdown` after changes; it is
+also part of `npm run build`.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build

@@ -5,11 +5,8 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
-import rehypeExternalLinks from "rehype-external-links";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
-import rehypeFigure from "rehype-figure";
 import mermaid from "astro-mermaid";
+import { createAstroMarkdownConfig } from "./src/lib/markdown/config.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -25,17 +22,7 @@ export default defineConfig({
     
   ],
 
-  markdown: {
-    shikiConfig: {
-      themes: {
-        light: "github-light",
-        dark: "github-dark",
-      },
-      wrap: true,
-    },
-    remarkPlugins: [remarkMath],
-    rehypePlugins: [[rehypeExternalLinks, { target: "_blank", rel: ["nofollow", "noopener", "noreferrer"] }], rehypeKatex, rehypeFigure],
-  },
+  markdown: createAstroMarkdownConfig(),
 
   vite: {
     plugins: [tailwindcss()],

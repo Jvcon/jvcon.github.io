@@ -45,6 +45,24 @@
             @apply my-0 text-muted-foreground text-base;
         }
 
+        .callout {
+            @apply my-6 border border-border border-l-3 border-l-secondary-foreground/80 bg-muted px-5 py-4;
+        }
+        .callout-title {
+            @apply mb-2 text-sm font-semibold tracking-wide text-secondary-foreground;
+        }
+        .callout--warning,
+        .callout--caution {
+            @apply border-l-destructive;
+        }
+        .callout--warning .callout-title,
+        .callout--caution .callout-title {
+            @apply text-destructive;
+        }
+        .callout > :last-child {
+            @apply mb-0;
+        }
+
         code:not(pre code) {
             @apply px-1 py-0.5 border border-border text-sm rounded font-mono bg-muted text-secondary-foreground/80;
         }

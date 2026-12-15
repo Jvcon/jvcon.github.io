@@ -1,10 +1,8 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import { parse } from "date-fns";
-import sanitizeHtml from "sanitize-html";
-import MarkdownIt from "markdown-it";
 import site_config from "@/site-config.json";
-const parser = new MarkdownIt();
+import { renderRssContent } from "@/lib/markdown/rss.mjs";
 
 export async function GET(context: { site: any }) {
   const items = (await getCollection("blog"))
@@ -20,18 +18,18 @@ export async function GET(context: { site: any }) {
     title: `${site_config.site.name} Blog`,
     description: site_config.copy.blog,
     site: context.site,
-    items: items.map((item) => ({
-      link: `/blog/${item.id}`,
-      pubDate: parse(item.data.date, "dd-MM-yyyy", new Date()),
-      title: item.data.title,
-      description: item.data.description,
-      categories: [item.data.category, ...(item.data.tags || [])].filter(Boolean),
-      tag: item.data.tags,
-      author: item.data.author,
-      content: sanitizeHtml(parser.render(item.body ?? ""), {
-        allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
-      }),
-    })),
+    items: await Promise.all(
+      items.map(async (item) => ({
+        link: `/blog/${item.id}`,
+        pubDate: parse(item.data.date, "dd-MM-yyyy", new Date()),
+        title: item.data.title,
+        description: item.data.description,
+        categories: [item.data.category, ...(item.data.tags || [])].filter(Boolean),
+        tag: item.data.tags,
+        author: item.data.author,
+        content: await renderRssContent(item.body ?? ""),
+      })),
+    ),
     customData: `<language>en-us</language>`,
   });
 }
